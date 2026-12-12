@@ -13,23 +13,28 @@ public record FactureResponse(
         LocalDate dateCreation,
         LocalDate dateModification,
 
-        // Location
-        Long locationId,
-        String codeLocation,
-        String siteLocation,          // manquant
+        // Locations (une ou plusieurs)
+        List<LocationSummaryDTO> locations,
 
-        // Client (résolu via location.client)
-        Long clientId,                // manquant
-        String clientNom,             // manquant
+        // Client (déduit de la première location)
+        Long clientId,
+        String clientNom,
 
         // Calculs
         Double montantHT,
         Double montantTTC,
 
         // Relations
-        List<MissionFactureeDTO> missionsFacturees,   // manquant
-        List<ReglementDTO> reglements                 // manquant
+        List<MissionFactureeDTO> missionsFacturees,
+        List<ReglementDTO> reglements
 ) {
+
+    public record LocationSummaryDTO(
+            Long id,
+            String codeLocation,
+            String siteLocation,
+            String codeEngin
+    ) {}
 
     public record MissionFactureeDTO(
             Long id,

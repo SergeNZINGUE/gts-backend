@@ -96,7 +96,7 @@ public class ReportingService {
     // F2 — Suivi des impayés
     public RapportImpayesResponse rapportImpayes(Long clientId) {
         List<Facture> factures = (clientId != null)
-                ? factureRepository.findByEtatPaiementNotAndLocation_Client_Id("PAYEE", clientId)
+                ? factureRepository.findByEtatPaiementNotAndLocations_Client_Id("PAYEE", clientId)
                 : factureRepository.findByEtatPaiementNot("PAYEE");
 
         double totalHT    = factures.stream().mapToDouble(Facture::getMontantHT).sum();
@@ -174,9 +174,15 @@ public class ReportingService {
     }
 
     private RapportImpayesResponse.FactureImpayeeDetail toFactureImpayeeDetail(Facture f) {
-        Locations loc  = f.getLocation();
-        Client client  = (loc != null) ? loc.getClient() : null;
-        double verse   = f.getReglements().stream()
+        Locations firstLoc = (f.getLocations() != null && !f.getLocations().isEmpty()) ? f.getLocations().get(0) : null;
+        Client client = (firstLoc != null) ? firstLoc.getClient() : null;
+        String codesLocation = f.getLocations() != null
+                ? f.getLocations().stream().map(Locations::getCodeLocation).toList().toString().replaceAll("[\\[\\]]", "")
+                : null;
+        String sitesLocation = f.getLocations() != null
+                ? f.getLocations().stream().map(Locations::getSiteLocation).toList().toString().replaceAll("[\\[\\]]", "")
+                : null;
+        double verse = f.getReglements().stream()
                 .filter(r -> r.getMontantVerse() != null)
                 .mapToDouble(Reglement::getMontantVerse)
                 .sum();
@@ -188,8 +194,8 @@ public class ReportingService {
                 f.getId(), f.getDateEmission(), f.getEtatPaiement(),
                 client != null ? client.getId() : null,
                 client != null ? client.getDescriptionEntreprise() : null,
-                loc != null ? loc.getCodeLocation() : null,
-                loc != null ? loc.getSiteLocation() : null,
+                codesLocation,
+                sitesLocation,
                 f.getMontantHT(), montantTTC,
                 verse, montantTTC - verse,
                 jours

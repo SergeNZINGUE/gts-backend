@@ -30,7 +30,7 @@ public class Locations implements Serializable {
     @OneToMany(mappedBy = "location", cascade = CascadeType.ALL)
     private List<Missions> missions = new ArrayList<>();
 
-    @OneToMany(mappedBy = "location")
+    @ManyToMany(mappedBy = "locations")
     private List<Facture> factures = new ArrayList<>();
 
     private String codeLocation;

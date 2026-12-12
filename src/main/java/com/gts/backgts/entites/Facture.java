@@ -14,7 +14,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString(exclude = {"location", "missionsFacturees", "reglements"})
+@ToString(exclude = {"locations", "missionsFacturees", "reglements"})
 public class Facture implements Serializable {
 
     @Id
@@ -26,9 +26,13 @@ public class Facture implements Serializable {
     LocalDate dateCreation;
     LocalDate dateModification;
 
-    @ManyToOne
-    @JoinColumn(name = "location_id")
-    private Locations location;
+    @ManyToMany
+    @JoinTable(
+            name = "facture_locations",
+            joinColumns = @JoinColumn(name = "facture_id"),
+            inverseJoinColumns = @JoinColumn(name = "location_id")
+    )
+    private List<Locations> locations = new ArrayList<>();
 
     @OneToMany(mappedBy = "facture")
     private List<Missions> missionsFacturees = new ArrayList<>();

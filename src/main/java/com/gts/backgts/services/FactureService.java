@@ -26,14 +26,16 @@ public class FactureService {
     private final MissionsRepository missionsRepository;
 
     public FactureResponse createFacture(FactureRequest request) {
-        Locations location = locationsRepository.findById(request.locationId())
-                .orElseThrow(() -> new IllegalArgumentException("Location introuvable avec id: " + request.locationId()));
+        List<Locations> locations = locationsRepository.findAllById(request.locationIds());
+        if (locations.size() != request.locationIds().size()) {
+            throw new IllegalArgumentException("Une ou plusieurs locations sont introuvables");
+        }
 
         Facture facture = new Facture();
         facture.setDateEmission(request.dateEmission());
         facture.setTauxTVA(request.tauxTVA() != null ? request.tauxTVA() : 18.0);
         facture.setEtatPaiement(request.etatPaiement());
-        facture.setLocation(location);
+        facture.setLocations(locations);
         facture.setDateCreation(LocalDate.now());
 
         Facture saved = factureRepository.save(facture);
@@ -69,13 +71,15 @@ public class FactureService {
         Facture facture = factureRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Facture introuvable avec id: " + id));
 
-        Locations location = locationsRepository.findById(request.locationId())
-                .orElseThrow(() -> new IllegalArgumentException("Location introuvable avec id: " + request.locationId()));
+        List<Locations> locations = locationsRepository.findAllById(request.locationIds());
+        if (locations.size() != request.locationIds().size()) {
+            throw new IllegalArgumentException("Une ou plusieurs locations sont introuvables");
+        }
 
         facture.setDateEmission(request.dateEmission());
         facture.setTauxTVA(request.tauxTVA() != null ? request.tauxTVA() : 18.0);
         facture.setEtatPaiement(request.etatPaiement());
-        facture.setLocation(location);
+        facture.setLocations(locations);
         facture.setDateModification(LocalDate.now());
 
         return toResponse(factureRepository.save(facture));
@@ -95,9 +99,20 @@ public class FactureService {
         factureRepository.deleteById(id);
     }
 
-    private FactureResponse toResponse(Facture facture) {
-        Locations location = facture.getLocation();
-        var client = (location != null) ? location.getClient() : null;
+    FactureResponse toResponse(Facture facture) {
+        List<Locations> locations = facture.getLocations();
+        Locations firstLocation = (locations != null && !locations.isEmpty()) ? locations.get(0) : null;
+        var client = (firstLocation != null) ? firstLocation.getClient() : null;
+
+        List<FactureResponse.LocationSummaryDTO> locationDTOs = (locations != null)
+                ? locations.stream()
+                        .map(loc -> new FactureResponse.LocationSummaryDTO(
+                                loc.getId(),
+                                loc.getCodeLocation(),
+                                loc.getSiteLocation(),
+                                loc.getEngins() != null ? loc.getEngins().getCodeEngin() : null
+                        )).toList()
+                : List.of();
 
         return new FactureResponse(
                 facture.getId(),
@@ -106,9 +121,7 @@ public class FactureService {
                 facture.getEtatPaiement(),
                 facture.getDateCreation(),
                 facture.getDateModification(),
-                location != null ? location.getId() : null,
-                location != null ? location.getCodeLocation() : null,
-                location != null ? location.getSiteLocation() : null,
+                locationDTOs,
                 client != null ? client.getId() : null,
                 client != null ? client.getDesignationEntreprise() : null,
                 facture.getMontantHT(),
@@ -152,6 +165,4 @@ public class FactureService {
 
         return toResponse(factureRepository.save(facture));
     }
-
-
 }

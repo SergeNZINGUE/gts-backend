@@ -9,5 +9,5 @@ public interface FactureRepository extends JpaRepository<Facture, Long> {
 
     // Reporting
     List<Facture> findByEtatPaiementNot(String etatPaiement);
-    List<Facture> findByEtatPaiementNotAndLocation_Client_Id(String etatPaiement, Long clientId);
+    List<Facture> findByEtatPaiementNotAndLocations_Client_Id(String etatPaiement, Long clientId);
 }
