@@ -19,8 +19,6 @@ public record FactureRequest(
         Double tauxTVA,
 
         @NotBlank(message = "L'état de paiement est obligatoire")
-        String etatPaiement,
-
-        List<Long> missionIds
+        String etatPaiement
 ) {
 }

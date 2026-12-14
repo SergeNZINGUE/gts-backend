@@ -13,30 +13,36 @@ public record FactureResponse(
         LocalDate dateCreation,
         LocalDate dateModification,
 
-        // Locations (une ou plusieurs)
-        List<LocationSummaryDTO> locations,
+        // Corps de la facture : lignes de location
+        List<LocationLigneDTO> locations,
 
         // Client (déduit de la première location)
         Long clientId,
         String clientNom,
 
-        // Calculs
+        // Totaux
         Double montantHT,
         Double montantTTC,
 
-        // Relations
-        List<MissionFactureeDTO> missionsFacturees,
+        // Paiements
         List<ReglementDTO> reglements
 ) {
 
-    public record LocationSummaryDTO(
+    public record LocationLigneDTO(
             Long id,
             String codeLocation,
             String siteLocation,
-            String codeEngin
+            String designationEngin,
+            String immatriculationEngin,
+            Long coutUnitaire,
+            String uniteFacturation,   // "Jour" | "Heure"
+            Integer quantite,
+            Double coutTotal,
+            // Annexe : missions de cette location sur cette facture
+            List<MissionAnnexeDTO> missions
     ) {}
 
-    public record MissionFactureeDTO(
+    public record MissionAnnexeDTO(
             Long id,
             String codeMission,
             String lieuMission,

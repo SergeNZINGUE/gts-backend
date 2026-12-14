@@ -41,7 +41,14 @@ public class Facture implements Serializable {
     private List<Reglement> reglements = new ArrayList<>();
 
     public Double getMontantHT() {
-        return missionsFacturees.stream().mapToDouble(Missions::getSousTotal).sum();
+        if (locations == null || locations.isEmpty()) return 0.0;
+        return locations.stream().mapToDouble(loc -> {
+            if (loc.getCoutJournalierLocation() != null && loc.getNbJoursLocation() != null && loc.getNbJoursLocation() > 0)
+                return loc.getCoutJournalierLocation().doubleValue() * loc.getNbJoursLocation();
+            if (loc.getCoutHoraireLocation() != null && loc.getNbHeureLocation() != null && loc.getNbHeureLocation() > 0)
+                return loc.getCoutHoraireLocation().doubleValue() * loc.getNbHeureLocation();
+            return 0.0;
+        }).sum();
     }
 
     public Double getMontantTTC() {
