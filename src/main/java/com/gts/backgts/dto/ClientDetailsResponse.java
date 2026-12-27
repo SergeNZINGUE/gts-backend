@@ -23,6 +23,7 @@ public record ClientDetailsResponse (
         LocalDate dateModification,
         String cheminLogoEntreprise,
         ActiviteClientResponse secteur_activite,
-        List<LocationsResponse> locations
+        List<LocationsResponse> locations,
+        Boolean actif
 ){
 }

@@ -16,6 +16,7 @@ import com.gts.backgts.repository.FactureRepository;
 import com.gts.backgts.repository.LocationsRepository;
 import com.gts.backgts.repository.MissionsRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,12 @@ public class MissionsService {
     private final FactureRepository factureRepository;
     private final ConducteurRepository conducteurRepository;
     private final ConducteurMissionRepository conducteurMissionRepository;
+
+    private boolean isManagerOrAdmin() {
+        return SecurityContextHolder.getContext().getAuthentication()
+                .getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
+    }
 
     public MissionsResponse createMission(MissionsRequest request) {
         // 1. Charger le conducteur (une seule fois)
@@ -64,6 +71,9 @@ public class MissionsService {
         // 5. Créer et sauvegarder la mission
         Missions mission = new Missions();
         saveMission(request, location, facture, mission);
+        if (!isManagerOrAdmin()) {
+            mission.setTarifHoraireApplique(null);
+        }
         mission.setStatutMission(StatutMission.EN_COURS); // toujours EN_COURS à la création
         mission.setDateCreation(LocalDate.now());
         Missions savedMission = missionsRepository.save(mission);
@@ -108,10 +118,26 @@ public class MissionsService {
 
     @Transactional(readOnly = true)
     public List<MissionsResponse> getAllMissions() {
-        return missionsRepository.findAll()
+        return missionsRepository.findAllActifs()
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MissionsResponse> getAllMissionsInactives() {
+        return missionsRepository.findAllInactifs()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public MissionsResponse reactiverMission(Long id) {
+        Missions mission = missionsRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Mission introuvable avec id: " + id));
+        mission.setActif(true);
+        mission.setDateModification(LocalDate.now());
+        return toResponse(missionsRepository.save(mission));
     }
 
     @Transactional(readOnly = true)
@@ -134,7 +160,11 @@ public class MissionsService {
                     .orElseThrow(() -> new IllegalArgumentException("Facture introuvable avec id: " + request.factureId()));
         }
 
+        Double existingTarif = mission.getTarifHoraireApplique();
         saveMission(request, location, facture, mission);
+        if (!isManagerOrAdmin()) {
+            mission.setTarifHoraireApplique(existingTarif);
+        }
         mission.setDateModification(LocalDate.now());
         Missions savedMission = missionsRepository.save(mission);
 
@@ -182,7 +212,9 @@ public class MissionsService {
         Optional.ofNullable(request.qteMateriauxMission()).ifPresent(mission::setQteMateriauxMission);
         Optional.ofNullable(request.heureDebutMission()).ifPresent(mission::setHeureDebutMission);
         Optional.ofNullable(request.heureFinMission()).ifPresent(mission::setHeureFinMission);
-        Optional.ofNullable(request.tarifHoraireApplique()).ifPresent(mission::setTarifHoraireApplique);
+        if (isManagerOrAdmin()) {
+            Optional.ofNullable(request.tarifHoraireApplique()).ifPresent(mission::setTarifHoraireApplique);
+        }
         Optional.ofNullable(request.observationMission()).ifPresent(mission::setObservationMission);
 
         // Clôture
@@ -265,7 +297,16 @@ public class MissionsService {
                 conducteur != null ? conducteur.getCodeConducteur() : null,
                 conducteur != null ? conducteur.getNomConducteur() : null,
                 conducteur != null ? conducteur.getPrenomsConducteur() : null,
-                conducteur != null ? conducteur.getTelephone() : null
+                conducteur != null ? conducteur.getTelephone() : null,
+                mission.getActif()
         );
+    }
+
+    public MissionsResponse desactiverMission(Long id) {
+        Missions mission = missionsRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Mission introuvable avec id: " + id));
+        mission.setActif(false);
+        mission.setDateModification(LocalDate.now());
+        return toResponse(missionsRepository.save(mission));
     }
 }

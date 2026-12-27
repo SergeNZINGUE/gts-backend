@@ -52,4 +52,10 @@ public interface MissionsRepository extends JpaRepository<Missions, Long> {
             @Param("enginId") Long enginId,
             @Param("debut")   LocalDate debut,
             @Param("fin")     LocalDate fin);
+
+    @Query("SELECT m FROM Missions m WHERE m.actif IS NULL OR m.actif = true")
+    List<Missions> findAllActifs();
+
+    @Query("SELECT m FROM Missions m WHERE m.actif = false")
+    List<Missions> findAllInactifs();
 }

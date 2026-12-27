@@ -54,4 +54,22 @@ public class EnginsController {
     public ResponseEntity<EnginResponse> desactive(@PathVariable Long id) {
         return ResponseEntity.ok(enginsService.desactiveEngin(id));
     }
+
+    @PatchMapping("/{id}/desactiver")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<EnginResponse> desactiver(@PathVariable Long id) {
+        return ResponseEntity.ok(enginsService.desactiveEngin(id));
+    }
+
+    @GetMapping("/inactifs")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<EnginResponse>> getEnginsInactifs() {
+        return ResponseEntity.ok(enginsService.getAllEnginsInactifs());
+    }
+
+    @PatchMapping("/{id}/reactiver")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<EnginResponse> reactiverEngin(@PathVariable Long id) {
+        return ResponseEntity.ok(enginsService.reactiverEngin(id));
+    }
 }

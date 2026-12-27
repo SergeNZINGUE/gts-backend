@@ -35,7 +35,11 @@ public class ConducteurService {
 
     public ConducteurResponse createConducteur(ConducteurRequest conducteurRequest) throws IOException {
         if (conducteurRepository.findByCodeConducteur(conducteurRequest.codeConducteur()) != null) {
-            throw new IOException("Un conducteur avec le code " + conducteurRequest.codeConducteur() + " existe dejà");
+            throw new IOException("Un conducteur avec le code " + conducteurRequest.codeConducteur() + " existe déjà");
+        }
+        if (conducteurRequest.cniRef() != null && !conducteurRequest.cniRef().isBlank()
+                && conducteurRepository.findByCnibRef(conducteurRequest.cniRef()) != null) {
+            throw new IOException("Un conducteur avec la référence CNI " + conducteurRequest.cniRef() + " existe déjà");
         }
         Conducteur conducteur = Conducteur.builder()
                 .codeConducteur(conducteurRequest.codeConducteur())
@@ -94,10 +98,26 @@ public class ConducteurService {
 
     @Transactional(readOnly = true)
     public List<ConducteurResponse> getAllConducteurs() {
-        return conducteurRepository.findAll()
+        return conducteurRepository.findAllByEtatConducteur(1)
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ConducteurResponse> getAllConducteursInactifs() {
+        return conducteurRepository.findAllByEtatConducteur(0)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public ConducteurResponse reactiverConducteur(Long id) {
+        Conducteur conducteur = conducteurRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Conducteur introuvable avec id: " + id));
+        conducteur.setEtatConducteur(1);
+        conducteur.setDateModification(LocalDate.now());
+        return toResponse(conducteurRepository.save(conducteur));
     }
     @Transactional(readOnly = true)
     public ConducteurDetailResponse getConducteurDetailWithMissionByID(Long id, Pageable pageable) {
@@ -138,7 +158,11 @@ public class ConducteurService {
                         missions.getSize(),
                         missions.getTotalPages(),
                         missionResumeResponses,
-                        conducteur.getCoutHoraireConducteur()
+                        conducteur.getCoutHoraireConducteur(),
+                        conducteur.getCnibRef(),
+                        conducteur.getCniDateEmi(),
+                        conducteur.getCniDateExp(),
+                        conducteur.getCniLieuEtab()
         );
     }
 
@@ -147,6 +171,44 @@ public class ConducteurService {
         Conducteur conducteur = conducteurRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Conducteur introuvable avec id: " + id));
         return toResponse(conducteur);
+    }
+
+    public ConducteurResponse updateConducteur(Long id, ConducteurRequest request) throws IOException {
+        Conducteur conducteur = conducteurRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Conducteur introuvable avec id: " + id));
+
+        Conducteur existingCni = conducteurRepository.findByCnibRef(request.cniRef());
+        if (existingCni != null && !existingCni.getIdConducteur().equals(id)) {
+            throw new IOException("Un conducteur avec la référence CNI " + request.cniRef() + " existe déjà");
+        }
+
+        conducteur.setCodeConducteur(request.codeConducteur());
+        conducteur.setNomConducteur(request.nomConducteur());
+        conducteur.setPrenomsConducteur(request.prenomsConducteur());
+        conducteur.setTelephone(request.telephone());
+        conducteur.setCnibRef(request.cniRef());
+        conducteur.setCniDateEmi(request.cniDateEmi());
+        conducteur.setCniLieuEtab(request.cniLieuEtab());
+        conducteur.setCniDateExp(request.cniDateExp());
+        conducteur.setPermisCond(request.permisCond());
+        conducteur.setQualifications(request.qualifications());
+        conducteur.setDateDebutEmp(request.dateDebutEmp());
+        conducteur.setDateFinEmp(request.dateFinEmp());
+        conducteur.setDateNaissance(request.dateNaissance());
+        conducteur.setTypEmpl(request.typEmpl());
+        conducteur.setCoutHoraireConducteur(request.coutHoraireConducteur());
+        conducteur.setDateModification(LocalDate.now());
+
+        savePiecesJointes(conducteur, request.imgCni(), request.imgConducteur(), request.imgPermis());
+        return toResponse(conducteurRepository.save(conducteur));
+    }
+
+    public ConducteurResponse desactiverConducteur(Long id) {
+        Conducteur conducteur = conducteurRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Conducteur introuvable avec id: " + id));
+        conducteur.setEtatConducteur(0);
+        conducteur.setDateModification(LocalDate.now());
+        return toResponse(conducteurRepository.save(conducteur));
     }
 
     private void savePiecesJointes(Conducteur conducteur, MultipartFile imgCni , MultipartFile imgConducteur,MultipartFile imgPermis) throws IOException {

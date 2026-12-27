@@ -37,11 +37,12 @@ public class Facture implements Serializable {
     private List<Reglement> reglements = new ArrayList<>();
 
     public Double getMontantHT() {
-        return missionsFacturees.stream().mapToDouble(Missions::getSousTotal).sum();
+        double ht = missionsFacturees.stream().mapToDouble(Missions::getSousTotal).sum();
+        return Math.ceil(ht);
     }
 
     public Double getMontantTTC() {
-        return getMontantHT() * (1 + (tauxTVA / 100));
+        return Math.ceil(getMontantHT() * (1 + (tauxTVA / 100)));
     }
 
 }

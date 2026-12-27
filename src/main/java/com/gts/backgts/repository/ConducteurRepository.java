@@ -13,6 +13,8 @@ public interface ConducteurRepository extends JpaRepository<Conducteur, Long> {
     List<Conducteur> findByCodeConducteurContainingIgnoreCase(String codeConducteur);
     List<Conducteur> findByNomConducteurContainingIgnoreCaseAndStatutConducteur(String nomConducteur, Integer statutConducteur);
     Conducteur findByCodeConducteur(String codeConducteur);
+    Conducteur findByCnibRef(String cnibRef);
     Conducteur findByNomConducteurAndPrenomsConducteur(String nomConducteur, String prenomConducteur);
     List<Conducteur> findByDateDebutEmpBetween(java.util.Date startDate, java.util.Date endDate);
+    List<Conducteur> findAllByEtatConducteur(Integer etat);
 }

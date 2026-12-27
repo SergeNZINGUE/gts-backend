@@ -43,11 +43,43 @@ public class ClientRestControler {
         return ResponseEntity.ok(clientService.getClientWithLocations(id, PageRequest.of(page, size)));
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','COMPTABLE','OPERATEUR')")
+    public ResponseEntity<ClientResponse> getClientById(@PathVariable Long id) {
+        return ResponseEntity.ok(clientService.getClientById(id));
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<ClientResponse> updateClient(
+            @PathVariable Long id,
+            @ModelAttribute ClientRequest request) throws IOException {
+        return ResponseEntity.ok(clientService.updateClient(id, request));
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteClient(@PathVariable Long id) {
         clientService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/desactiver")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<ClientResponse> desactiverClient(@PathVariable Long id) {
+        return ResponseEntity.ok(clientService.desactiverClient(id));
+    }
+
+    @GetMapping("/inactifs")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<ClientResponse>> getClientsInactifs() {
+        return ResponseEntity.ok(clientService.getAllClientsInactifs());
+    }
+
+    @PatchMapping("/{id}/reactiver")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ClientResponse> reactiverClient(@PathVariable Long id) {
+        return ResponseEntity.ok(clientService.reactiverClient(id));
     }
 
     @GetMapping("/{id}/images")

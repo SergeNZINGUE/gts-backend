@@ -45,6 +45,7 @@ public record MissionsResponse(
         String codeConducteur,
         String nomConducteur,
         String prenomsConducteur,
-        String telephone
+        String telephone,
+        Boolean actif
 ) {
 }

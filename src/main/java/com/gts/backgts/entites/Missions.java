@@ -45,8 +45,12 @@ public class Missions implements Serializable {
     @JoinColumn(name = "FACTURE_ID") // Permet de savoir si la mission est facturée
     private Facture facture;
 
+    private Boolean actif = true;
+
     public Double getSousTotal() {
-        return (nbHeures != null && tarifHoraireApplique != null) ? nbHeures * tarifHoraireApplique : 0.0;
+        if (nbHeures == null || tarifHoraireApplique == null) return 0.0;
+        double heuresArrondies = Math.round(nbHeures * 10.0) / 10.0;
+        return heuresArrondies * tarifHoraireApplique;
     }
     private String codeMission;
     private LocalDate dateDebutMission;

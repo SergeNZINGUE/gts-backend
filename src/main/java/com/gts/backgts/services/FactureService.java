@@ -98,6 +98,20 @@ public class FactureService {
     private FactureResponse toResponse(Facture facture) {
         Locations location = facture.getLocation();
         var client = (location != null) ? location.getClient() : null;
+        var engin  = (location != null) ? location.getEngins() : null;
+
+        List<FactureResponse.LocationFactureeDTO> locationDTOs = new java.util.ArrayList<>();
+        if (location != null) {
+            locationDTOs.add(new FactureResponse.LocationFactureeDTO(
+                    location.getId(),
+                    location.getCodeLocation(),
+                    location.getSiteLocation(),
+                    engin != null ? engin.getCodeEngin()              : null,
+                    engin != null ? engin.getMarqueEngin()            : null,
+                    engin != null ? engin.getModelEngin()             : null,
+                    engin != null ? engin.getImmatriculationEngin()   : null
+            ));
+        }
 
         return new FactureResponse(
                 facture.getId(),
@@ -106,16 +120,24 @@ public class FactureService {
                 facture.getEtatPaiement(),
                 facture.getDateCreation(),
                 facture.getDateModification(),
-                location != null ? location.getId() : null,
-                location != null ? location.getCodeLocation() : null,
-                location != null ? location.getSiteLocation() : null,
-                client != null ? client.getId() : null,
-                client != null ? client.getDesignationEntreprise() : null,
+                location != null ? location.getId()            : null,
+                location != null ? location.getCodeLocation()  : null,
+                location != null ? location.getSiteLocation()  : null,
+                client != null ? client.getId()                        : null,
+                client != null ? client.getDesignationEntreprise()     : null,
+                client != null ? client.getAdresseEntreprise()         : null,
+                client != null ? client.getRccmClient()                : null,
+                client != null ? client.getNumeroIFUEntreprise()       : null,
+                client != null ? client.getRegimeFiscalEntreprise()    : null,
+                client != null ? client.getTelEntreprise()             : null,
+                client != null ? client.getEmail()                     : null,
                 facture.getMontantHT(),
                 facture.getMontantTTC(),
+                locationDTOs,
                 facture.getMissionsFacturees().stream()
                         .map(m -> new FactureResponse.MissionFactureeDTO(
                                 m.getId(),
+                                m.getLocation() != null ? m.getLocation().getId() : null,
                                 m.getCodeMission(),
                                 m.getLieuMission(),
                                 m.getNbHeures(),

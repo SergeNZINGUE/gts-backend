@@ -44,6 +44,32 @@ public class ConducteurRestController {
         return ResponseEntity.ok(conducteurService.getConducteurDetailWithMissionByID(id, PageRequest.of(page, size)));
     }
 
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','OPERATEUR')")
+    public ResponseEntity<ConducteurResponse> update(
+            @PathVariable Long id,
+            @ModelAttribute ConducteurRequest request) throws IOException {
+        return ResponseEntity.ok(conducteurService.updateConducteur(id, request));
+    }
+
+    @PatchMapping("/{id}/desactiver")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<ConducteurResponse> desactiver(@PathVariable Long id) {
+        return ResponseEntity.ok(conducteurService.desactiverConducteur(id));
+    }
+
+    @GetMapping("/inactifs")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<ConducteurResponse>> getConducteursInactifs() {
+        return ResponseEntity.ok(conducteurService.getAllConducteursInactifs());
+    }
+
+    @PatchMapping("/{id}/reactiver")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ConducteurResponse> reactiverConducteur(@PathVariable Long id) {
+        return ResponseEntity.ok(conducteurService.reactiverConducteur(id));
+    }
+
     @GetMapping("/{id}/images")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','OPERATEUR')")
     public ResponseEntity<ConducteurImagesResponse> getImages(@PathVariable Long id) {

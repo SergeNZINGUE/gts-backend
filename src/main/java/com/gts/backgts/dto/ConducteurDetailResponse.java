@@ -25,6 +25,10 @@ public record ConducteurDetailResponse(
         Integer size,
         Integer totalPages,
         List<MissionResumeResponse> missions,
-        Integer coutHoraireConducteur
+        Integer coutHoraireConducteur,
+        String cniRef,
+        String cniDateEmi,
+        String cniDateExp,
+        String cniLieuEtab
 ) {
 }

@@ -66,4 +66,22 @@ public class MissionsController {
     public ResponseEntity<MissionsResponse> cloturerMission(@PathVariable Long id) {
         return ResponseEntity.ok(missionsService.cloturerMission(id, ModeCloture.MANUEL));
     }
+
+    @PatchMapping("/{id}/desactiver")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<MissionsResponse> desactiverMission(@PathVariable Long id) {
+        return ResponseEntity.ok(missionsService.desactiverMission(id));
+    }
+
+    @GetMapping("/inactifs")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<MissionsResponse>> getMissionsInactives() {
+        return ResponseEntity.ok(missionsService.getAllMissionsInactives());
+    }
+
+    @PatchMapping("/{id}/reactiver")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<MissionsResponse> reactiverMission(@PathVariable Long id) {
+        return ResponseEntity.ok(missionsService.reactiverMission(id));
+    }
 }

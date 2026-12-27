@@ -24,6 +24,7 @@ public record ClientResponse(
         LocalDate dateCreation,
         LocalDate dateModification,
         String cheminLogoEntreprise,
-        ActiviteClientResponse secteur_activite
+        ActiviteClientResponse secteur_activite,
+        Boolean actif
 ) {
 }

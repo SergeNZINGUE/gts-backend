@@ -41,6 +41,7 @@ public class Client implements Serializable {
     private String regimeFiscalEntreprise;
     private String numeroCompteBancaire;
 
+    private Boolean actif = true;
     LocalDate dateCreation;
     LocalDate dateModification;
 

@@ -62,10 +62,26 @@ public class ClientService {
 
     @Transactional(readOnly = true)
     public List<ClientResponse> getAllClients() {
-        return clientRepository.findAll()
+        return clientRepository.findAllActifs()
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClientResponse> getAllClientsInactifs() {
+        return clientRepository.findAllInactifs()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public ClientResponse reactiverClient(Long id) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Client introuvable avec id: " + id));
+        client.setActif(true);
+        client.setDateModification(LocalDate.now());
+        return toResponse(clientRepository.save(client));
     }
 
     @Transactional(readOnly = true)
@@ -125,6 +141,14 @@ public class ClientService {
         clientRepository.deleteById(id);
     }
 
+    public ClientResponse desactiverClient(Long id) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Client introuvable avec id: " + id));
+        client.setActif(false);
+        client.setDateModification(LocalDate.now());
+        return toResponse(clientRepository.save(client));
+    }
+
     private void saveLogoEntreprise(Client client, MultipartFile urlMedia) throws IOException {
         if (urlMedia != null && !urlMedia.isEmpty()) {
             Path uploadDir = Path.of("uploads", "clients");
@@ -181,7 +205,8 @@ public class ClientService {
                 client.getDateModification(),
                 client.getCheminLogoEntreprise(),
                 activiteClientResponse,
-                locations
+                locations,
+                client.getActif()
         );
     }
 
@@ -246,7 +271,8 @@ public class ClientService {
                 client.getDateCreation(),
                 client.getDateModification(),
                 client.getCheminLogoEntreprise(),
-                activiteClientResponse
+                activiteClientResponse,
+                client.getActif()
         );
     }
 

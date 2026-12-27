@@ -54,10 +54,25 @@ public class EnginsService {
 
     @Transactional(readOnly = true)
     public List<EnginResponse> getAllEngins() {
-        return enginsRepository.findAll()
+        return enginsRepository.findAllByEtatEngin(1)
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<EnginResponse> getAllEnginsInactifs() {
+        return enginsRepository.findAllByEtatEngin(0)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public EnginResponse reactiverEngin(Long id) {
+        Engins engin = enginsRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Engin introuvable avec id: " + id));
+        engin.setEtatEngin(1);
+        return toResponse(enginsRepository.save(engin));
     }
 
     @Transactional(readOnly = true)

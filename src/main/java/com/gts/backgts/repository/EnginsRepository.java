@@ -17,7 +17,7 @@ public interface EnginsRepository extends JpaRepository<Engins, Long> {
     Engins findByImmatriculationEngin(String immatriculationEngin);
     List<Engins> findByTypeEnginContainingIgnoreCase(String typeEngin);
     List<Engins> findByTypCarbtEnginContainingIgnoreCase(String typCarbtEngin);
-    List<Engins> findByEtatEnginContainingIgnoreCase(String etatEngin);
+    List<Engins> findAllByEtatEngin(Integer etatEngin);
     Boolean existsByCodeEngin(String codeEngin);
 
 }
