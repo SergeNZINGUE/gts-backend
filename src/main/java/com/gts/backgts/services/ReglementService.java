@@ -29,8 +29,8 @@ public class ReglementService {
         Facture facture = factureRepository.findById(request.factureId())
                 .orElseThrow(() -> new IllegalArgumentException("Facture introuvable avec id: " + request.factureId()));
 
-        if (facture.getMissionsFacturees() == null || facture.getMissionsFacturees().isEmpty()) {
-            throw new IllegalArgumentException("Impossible de créer un règlement : la facture ne contient aucune mission.");
+        if (facture.getLocations() == null || facture.getLocations().isEmpty()) {
+            throw new IllegalArgumentException("Impossible de créer un règlement : la facture ne contient aucune location.");
         }
 
         if (facture.getMontantTTC() == null || facture.getMontantTTC() <= 0) {
@@ -86,8 +86,8 @@ public class ReglementService {
         Facture facture = factureRepository.findById(request.factureId())
                 .orElseThrow(() -> new IllegalArgumentException("Facture introuvable avec id: " + request.factureId()));
 
-        if (facture.getMissionsFacturees() == null || facture.getMissionsFacturees().isEmpty()) {
-            throw new IllegalArgumentException("Impossible de créer un règlement : la facture ne contient aucune mission.");
+        if (facture.getLocations() == null || facture.getLocations().isEmpty()) {
+            throw new IllegalArgumentException("Impossible de créer un règlement : la facture ne contient aucune location.");
         }
 
         if (facture.getMontantTTC() == null || facture.getMontantTTC() <= 0) {

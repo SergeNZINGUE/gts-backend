@@ -14,7 +14,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString(exclude = {"location", "missionsFacturees", "reglements"})
+@ToString(exclude = {"locations", "missionsFacturees", "reglements"})
 public class Facture implements Serializable {
 
     @Id
@@ -26,9 +26,13 @@ public class Facture implements Serializable {
     LocalDate dateCreation;
     LocalDate dateModification;
 
-    @ManyToOne
-    @JoinColumn(name = "location_id")
-    private Locations location;
+    @ManyToMany
+    @JoinTable(
+            name = "facture_locations",
+            joinColumns = @JoinColumn(name = "facture_id"),
+            inverseJoinColumns = @JoinColumn(name = "location_id")
+    )
+    private List<Locations> locations = new ArrayList<>();
 
     @OneToMany(mappedBy = "facture")
     private List<Missions> missionsFacturees = new ArrayList<>();
@@ -37,8 +41,14 @@ public class Facture implements Serializable {
     private List<Reglement> reglements = new ArrayList<>();
 
     public Double getMontantHT() {
-        double ht = missionsFacturees.stream().mapToDouble(Missions::getSousTotal).sum();
-        return Math.ceil(ht);
+        if (locations == null || locations.isEmpty()) return 0.0;
+        return locations.stream().mapToDouble(loc -> {
+            if (loc.getCoutJournalierLocation() != null && loc.getNbJoursLocation() != null && loc.getNbJoursLocation() > 0)
+                return loc.getCoutJournalierLocation().doubleValue() * loc.getNbJoursLocation();
+            if (loc.getCoutHoraireLocation() != null && loc.getNbHeureLocation() != null && loc.getNbHeureLocation() > 0)
+                return loc.getCoutHoraireLocation().doubleValue() * loc.getNbHeureLocation();
+            return 0.0;
+        }).sum();
     }
 
     public Double getMontantTTC() {
