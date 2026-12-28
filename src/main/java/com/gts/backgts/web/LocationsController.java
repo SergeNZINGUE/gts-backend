@@ -20,7 +20,7 @@ public class LocationsController {
     private final LocationsService locationsService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','OPERATEUR')")
     public ResponseEntity<LocationsResponse> create(@Valid @RequestBody LocationsRequest request) {
         return ResponseEntity.ok(locationsService.createLocation(request));
     }
